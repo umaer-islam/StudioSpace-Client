@@ -46,10 +46,14 @@
 html {
   /* Scroll behavior is driven with GPU-synced virtual physics via Lenis */
   scroll-behavior: auto !important;
+  max-width: 100vw;
+  overflow-x: clip;
 }
 
 body {
   min-height: 100vh;
+  max-width: 100vw;
+  overflow-x: clip;
   margin: 0;
   background: var(--background);
   color: var(--foreground);

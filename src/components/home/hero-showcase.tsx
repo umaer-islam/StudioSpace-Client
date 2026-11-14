@@ -230,9 +230,9 @@ export function HeroShowcase() {
       </div>
 
       <div className="container-main relative z-10">
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+        <div className="grid gap-8 lg:gap-12 lg:grid-cols-12 lg:items-center">
         {/* Left Column: Headline & Interactive Filter Dock */}
-        <div className="hero-left-block lg:col-span-7 flex flex-col justify-center">
+        <div className="hero-left-block lg:col-span-7 flex flex-col justify-center min-w-0">
           {/* Badge */}
           <div className="hero-anim-badge mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1 text-xs font-semibold text-foreground shadow-2xs">
             <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
@@ -242,30 +242,30 @@ export function HeroShowcase() {
           </div>
 
           {/* Main Headline */}
-          <h1 className="hero-anim-title text-balance text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-foreground">
+          <h1 className="hero-anim-title text-balance text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-foreground break-words">
             Find the space. <br />
             <span className="text-accent">Create the extraordinary.</span>
           </h1>
 
-          <p className="hero-anim-subhead mt-5 max-w-xl text-base leading-relaxed text-muted">
+          <p className="hero-anim-subhead mt-5 max-w-xl text-sm sm:text-base leading-relaxed text-muted">
             Book verified daylight lofts, cinema soundstages, and acoustic podcast rooms by the hour. Protected by atomic schedule mutex locking with zero double-bookings.
           </p>
 
           {/* Primary CTA Buttons per Rubric */}
-          <div className="hero-anim-subhead mt-6 flex flex-row items-center gap-2.5 sm:gap-3">
+          <div className="hero-anim-subhead mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <Link
               href="/studios"
-              className="group relative flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-neutral-900 px-5 sm:px-6 py-3 sm:py-3.5 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:bg-black hover:shadow-lg active:scale-[0.97] dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100"
+              className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-neutral-900 px-6 py-3.5 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:bg-black hover:shadow-lg active:scale-[0.97] dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100"
             >
               <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full pointer-events-none" />
               <Compass size={14} className="relative z-10 shrink-0" />
-              <span className="relative z-10 whitespace-nowrap">Explore Studios</span>
+              <span className="relative z-10">Explore Studios</span>
               <ArrowRight size={13} className="relative z-10 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
             </Link>
 
             <Link
               href="/add-studio"
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-full border border-border bg-surface px-5 sm:px-6 py-3 sm:py-3.5 text-xs font-semibold text-foreground hover:bg-surface-secondary transition-colors active:scale-[0.98] whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-surface px-6 py-3.5 text-xs font-semibold text-foreground hover:bg-surface-secondary transition-colors active:scale-[0.98]"
             >
               <Building2 size={14} className="text-accent shrink-0" />
               <span>Host Your Space</span>
@@ -273,7 +273,7 @@ export function HeroShowcase() {
           </div>
 
           {/* Interactive Discipline Switcher - Mobile Native Touch Scrollable Chips */}
-          <div className="mt-6 block sm:hidden -mx-4 px-4 overflow-x-auto scrollbar-none no-scrollbar">
+          <div className="mt-6 block sm:hidden w-full overflow-x-auto scrollbar-none no-scrollbar touch-pan-x">
             <div className="flex items-center gap-2 w-max py-1">
               {CATEGORY_TABS.map((tab) => {
                 const active = activeCategory === tab.value;
