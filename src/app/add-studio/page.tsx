@@ -86,36 +86,6 @@ export default function AddStudioPage() {
     );
   }
 
-  if (user && user.role !== "Host") {
-    return (
-      <div className="container-main py-16">
-        <div className="mx-auto max-w-lg rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-500">
-            <ShieldAlert size={32} />
-          </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight">Host Access Required</h1>
-          <p className="mt-2 text-sm text-muted">
-            Your current account is registered as a <strong>Creator</strong>. Listing spaces on StudioSpace is reserved for Host accounts.
-          </p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Link
-              href="/studios"
-              className="rounded-full border border-border px-6 py-2.5 text-xs font-semibold hover:bg-surface-secondary"
-            >
-              Explore Studios
-            </Link>
-            <Link
-              href="/register"
-              className="rounded-full bg-foreground px-6 py-2.5 text-xs font-semibold text-background hover:opacity-90"
-            >
-              Register as Host
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   const toggleAmenity = (amenity: string) => {
     setSelectedAmenities((prev) =>
       prev.includes(amenity)
@@ -163,6 +133,8 @@ export default function AddStudioPage() {
         const payload: CreateStudioPayload = {
           ...formData,
           amenities: selectedAmenities,
+          hostEmail: user?.email,
+          ownerEmail: user?.email,
           imageUrl:
             (formData.imageUrl || "").trim() ||
             "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1200&q=80",

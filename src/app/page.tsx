@@ -160,18 +160,18 @@ export default function Home() {
           <TextLoop
             text="DAYLIGHT LOFTS ✦ SOUNDSTAGES ✦ PODCAST LOUNGES ✦ MUSIC SUITES ✦ CERAMIC WORKSHOPS ✦ ATOMIC SCHEDULING ✦ VERIFIED ACOUSTICS"
             shape="wave"
-            speed={38}
-            curviness={16}
-            fontSize={24}
+            speed={36}
+            curviness={14}
+            fontSize={21}
             fontWeight={800}
             letterSpacing={6}
             ribbon={true}
             ribbonColor="#d97745"
             color="#ffffff"
-            ribbonWidth={70}
+            ribbonWidth={64}
             edgeFade={0.1}
             pauseOnHover={true}
-            viewBox="0 170 1200 180"
+            viewBox="0 180 1200 160"
           />
         </div>
 

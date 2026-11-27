@@ -242,12 +242,12 @@ export function HeroShowcase() {
           </div>
 
           {/* Main Headline */}
-          <h1 className="hero-anim-title text-balance text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-foreground break-words">
+          <h1 className="hero-anim-title text-balance text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] text-foreground break-words">
             Find the space. <br />
-            <span className="text-accent">Create the extraordinary.</span>
+            <span className="text-accent inline-block max-w-full break-words">Create the extraordinary.</span>
           </h1>
 
-          <p className="hero-anim-subhead mt-5 max-w-xl text-sm sm:text-base leading-relaxed text-muted">
+          <p className="hero-anim-subhead mt-4 sm:mt-5 max-w-xl text-sm sm:text-base leading-relaxed text-muted">
             Book verified daylight lofts, cinema soundstages, and acoustic podcast rooms by the hour. Protected by atomic schedule mutex locking with zero double-bookings.
           </p>
 
@@ -255,7 +255,7 @@ export function HeroShowcase() {
           <div className="hero-anim-subhead mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <Link
               href="/studios"
-              className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-neutral-900 px-6 py-3.5 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:bg-black hover:shadow-lg active:scale-[0.97] dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100"
+              className="group relative w-full sm:w-auto inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-neutral-900 px-6 py-3.5 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:bg-black hover:shadow-lg active:scale-[0.97] dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100"
             >
               <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full pointer-events-none" />
               <Compass size={14} className="relative z-10 shrink-0" />
@@ -265,7 +265,7 @@ export function HeroShowcase() {
 
             <Link
               href="/add-studio"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-surface px-6 py-3.5 text-xs font-semibold text-foreground hover:bg-surface-secondary transition-colors active:scale-[0.98]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-border bg-surface px-6 py-3.5 text-xs font-semibold text-foreground hover:bg-surface-secondary transition-colors active:scale-[0.98]"
             >
               <Building2 size={14} className="text-accent shrink-0" />
               <span>Host Your Space</span>
@@ -273,7 +273,7 @@ export function HeroShowcase() {
           </div>
 
           {/* Interactive Discipline Switcher - Mobile Native Touch Scrollable Chips */}
-          <div className="mt-6 block sm:hidden w-full overflow-x-auto scrollbar-none no-scrollbar touch-pan-x">
+          <div className="mt-6 block sm:hidden -mx-4 px-4 overflow-x-auto scrollbar-none no-scrollbar touch-pan-x">
             <div className="flex items-center gap-2 w-max py-1">
               {CATEGORY_TABS.map((tab) => {
                 const active = activeCategory === tab.value;

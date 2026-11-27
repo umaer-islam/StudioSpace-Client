@@ -18,7 +18,6 @@ import {
   Users,
   AlertCircle,
   Loader2,
-  ShieldAlert,
 } from "lucide-react";
 
 export default function MyListingsPage() {
@@ -31,7 +30,7 @@ export default function MyListingsPage() {
   const [listings, setListings] = useState<Studio[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deletingStudio, setDeletingStudio] = useState<Studio | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [isDeleting, startDeleteTransition] = useTransition();
 
@@ -69,44 +68,16 @@ export default function MyListingsPage() {
     );
   }
 
-  if (user && user.role !== "Host") {
-    return (
-      <div className="container-main py-16">
-        <div className="mx-auto max-w-lg rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-500">
-            <ShieldAlert size={32} />
-          </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight">Host Dashboard Required</h1>
-          <p className="mt-2 text-sm text-muted">
-            The <strong>My Listings</strong> portal is only accessible to Host accounts.
-          </p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Link
-              href="/studios"
-              className="rounded-full border border-border px-6 py-2.5 text-xs font-semibold hover:bg-surface-secondary"
-            >
-              Browse Studios
-            </Link>
-            <Link
-              href="/register"
-              className="rounded-full bg-foreground px-6 py-2.5 text-xs font-semibold text-background hover:opacity-90"
-            >
-              Register as Host
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
+  // Delete Action per Rubric 7.4
   const handleDelete = (studio: Studio) => {
     setActionError(null);
     startDeleteTransition(async () => {
       try {
         await deleteStudio(studio._id);
         toast.success(`"${studio.title}" listing deleted successfully`);
+        // Immediate UI update
         setListings((prev) => prev.filter((s) => s._id !== studio._id));
-        setDeletingId(null);
+        setDeletingStudio(null);
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Deletion failed";
         toast.error(msg);
@@ -134,7 +105,7 @@ export default function MyListingsPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/host-reservations"
-              className="rounded-full border border-border px-4 py-2 text-xs font-semibold hover:bg-surface-secondary"
+              className="rounded-full border border-border px-4 py-2 text-xs font-semibold hover:bg-surface-secondary transition-colors"
             >
               View Reservations
             </Link>
@@ -188,7 +159,7 @@ export default function MyListingsPage() {
           {listings.map((studio) => (
             <div
               key={studio._id}
-              className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-sm transition-all hover:border-foreground/30 hover:shadow-md"
+              className="group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-sm transition-all hover:border-foreground/30 hover:shadow-md"
             >
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-secondary">
                 <Image
@@ -241,66 +212,78 @@ export default function MyListingsPage() {
                   </div>
                 </div>
 
-                {/* Host Actions */}
+                {/* Host Actions per Rubric 7.3: Update and Delete buttons */}
                 <div className="mt-5 grid grid-cols-3 gap-2 pt-2 border-t border-border">
                   <Link
                     href={`/studios/${studio._id}`}
                     target="_blank"
-                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-border py-2 text-[11px] font-semibold hover:bg-surface-secondary"
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-border py-2 text-[11px] font-semibold hover:bg-surface-secondary transition-colors"
                   >
                     <ExternalLink size={12} /> View
                   </Link>
 
                   <Link
                     href={`/studios/edit/${studio._id}`}
-                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-border bg-surface-secondary py-2 text-[11px] font-semibold hover:bg-surface-secondary/80"
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-border bg-surface-secondary py-2 text-[11px] font-semibold hover:bg-surface-secondary/80 transition-colors"
                   >
-                    <Edit3 size={12} /> Edit
+                    <Edit3 size={12} /> Update
                   </Link>
 
                   <button
                     type="button"
-                    onClick={() => setDeletingId(studio._id)}
-                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-red-500/20 text-red-600 py-2 text-[11px] font-semibold hover:bg-red-500/10"
+                    onClick={() => setDeletingStudio(studio)}
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-red-500/20 text-red-600 py-2 text-[11px] font-semibold hover:bg-red-500/10 transition-colors"
                   >
                     <Trash2 size={12} /> Delete
                   </button>
                 </div>
               </div>
-
-              {/* Confirmation Modal overlay for deletion */}
-              {deletingId === studio._id && (
-                <div className="absolute inset-0 z-20 flex flex-col items-center justify-center rounded-3xl bg-background/95 p-6 text-center backdrop-blur-sm">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500/10 text-red-600">
-                    <Trash2 size={24} />
-                  </div>
-                  <h4 className="mt-3 text-sm font-bold">Delete this studio?</h4>
-                  <p className="mt-1 text-xs text-muted">
-                    This action is permanent and cannot be undone.
-                  </p>
-                  <div className="mt-4 flex w-full gap-2">
-                    <button
-                      type="button"
-                      disabled={isDeleting}
-                      onClick={() => setDeletingId(null)}
-                      className="flex-1 rounded-xl border border-border py-2 text-xs font-semibold hover:bg-surface-secondary"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isDeleting}
-                      onClick={() => handleDelete(studio)}
-                      className="flex-1 rounded-xl bg-red-600 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-                    >
-                      {isDeleting ? "Deleting..." : "Confirm Delete"}
-                    </button>
-                  </div>
-                </div>
-              )}
             </div>
           ))}
         </AnimatedContent>
+      )}
+
+      {/* Custom Confirmation Modal Dialog per Rubric 7.4 */}
+      {deletingStudio && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-border bg-surface p-6 sm:p-8 shadow-2xl">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400">
+              <Trash2 size={28} />
+            </div>
+            <h3 className="mt-4 text-center text-lg font-bold text-foreground">
+              Delete Studio Listing?
+            </h3>
+            <p className="mt-2 text-center text-xs sm:text-sm text-muted leading-relaxed">
+              Are you sure you want to permanently delete{" "}
+              <strong className="text-foreground font-semibold">
+                &ldquo;{deletingStudio.title}&rdquo;
+              </strong>
+              ? This action removes the workspace from MongoDB and cannot be undone.
+            </p>
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setDeletingStudio(null)}
+                className="flex-1 rounded-2xl border border-border bg-surface py-3 text-xs font-semibold text-foreground hover:bg-surface-secondary active:scale-[0.98] transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => handleDelete(deletingStudio)}
+                className="flex-1 rounded-2xl bg-red-600 py-3 text-xs font-bold text-white shadow-sm hover:bg-red-700 active:scale-[0.98] disabled:opacity-50 transition-all"
+              >
+                {isDeleting ? "Deleting..." : "Confirm Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

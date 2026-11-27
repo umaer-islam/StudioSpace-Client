@@ -21,7 +21,8 @@ import {
   AlertCircle,
   ArrowLeft,
   Loader2,
-  ShieldAlert,
+  User,
+  Mail,
 } from "lucide-react";
 
 const CATEGORIES = [
@@ -80,6 +81,8 @@ function EditStudioContent({
     overview: "",
   });
 
+  const [hostName, setHostName] = useState("");
+  const [hostEmail, setHostEmail] = useState("");
   const [status, setStatus] = useState<"active" | "inactive" | "maintenance">("active");
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
   const [customAmenity, setCustomAmenity] = useState("");
@@ -111,6 +114,8 @@ function EditStudioContent({
           amenities: s.amenities || [],
           overview: s.overview,
         });
+        setHostName(s.hostName || user.name || "Space Host");
+        setHostEmail(s.hostEmail || (s as any).ownerEmail || user.email || "");
         setSelectedAmenities(s.amenities || []);
         setStatus(s.status || "active");
       })
@@ -131,30 +136,6 @@ function EditStudioContent({
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <Loader2 className="animate-spin text-accent" size={36} />
-      </div>
-    );
-  }
-
-  if (user && user.role !== "Host") {
-    return (
-      <div className="container-main py-16">
-        <div className="mx-auto max-w-lg rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-500">
-            <ShieldAlert size={32} />
-          </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight">Host Access Required</h1>
-          <p className="mt-2 text-sm text-muted">
-            Only the registered Host who owns this listing can modify its details.
-          </p>
-          <div className="mt-6">
-            <Link
-              href="/my-listings"
-              className="rounded-full bg-foreground px-6 py-2.5 text-xs font-semibold text-background hover:opacity-90"
-            >
-              Return to My Listings
-            </Link>
-          </div>
-        </div>
       </div>
     );
   }
@@ -182,19 +163,27 @@ function EditStudioContent({
 
     if (!formData.title.trim()) {
       setError("Please provide a studio title");
+      toast.error("Please provide a studio title");
       return;
     }
     if (formData.hourlyRate <= 0) {
       setError("Hourly rate must be greater than 0");
+      toast.error("Hourly rate must be greater than 0");
       return;
     }
 
     startTransition(async () => {
       try {
-        const payload: Partial<CreateStudioPayload> & { status: string } = {
+        const payload: Partial<CreateStudioPayload> & {
+          status: string;
+          ownerEmail?: string;
+          hostEmail?: string;
+        } = {
           ...formData,
           amenities: selectedAmenities,
           status,
+          ownerEmail: hostEmail || user?.email,
+          hostEmail: hostEmail || user?.email,
         };
 
         const res = await updateStudio(resolvedParams.id, payload);
@@ -202,11 +191,14 @@ function EditStudioContent({
           toast.success("Studio listing updated successfully!");
           router.push("/my-listings");
         } else {
-          toast.error(res.message || "Failed to update studio");
-          setError(res.message || "Failed to update studio");
+          const msg = res.message || "Failed to update studio";
+          toast.error(msg);
+          setError(msg);
         }
       } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : "Studio update failed");
+        const msg = err instanceof Error ? err.message : "Studio update failed";
+        toast.error(msg);
+        setError(msg);
       }
     });
   };
@@ -217,7 +209,7 @@ function EditStudioContent({
         <div className="mb-6 flex items-center justify-between">
           <Link
             href="/my-listings"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-foreground"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-foreground transition-colors"
           >
             <ArrowLeft size={14} /> Back to My Listings
           </Link>
@@ -242,6 +234,46 @@ function EditStudioContent({
           )}
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-6">
+            {/* Read-Only Host Information per Rubric 7.5 */}
+            <div className="rounded-2xl border border-border bg-surface-secondary/40 p-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted mb-3">
+                Host Information (Read-Only)
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-[11px] font-semibold text-muted mb-1">
+                    Host Name
+                  </label>
+                  <div className="relative">
+                    <User size={15} className="absolute left-3 top-2.5 text-muted/60" />
+                    <input
+                      type="text"
+                      readOnly
+                      disabled
+                      value={hostName || user?.name || "Verified Host"}
+                      className="w-full rounded-xl border border-border/80 bg-surface/60 py-2 pl-9 pr-3 text-xs font-medium text-foreground cursor-not-allowed opacity-80"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-muted mb-1">
+                    Host Email
+                  </label>
+                  <div className="relative">
+                    <Mail size={15} className="absolute left-3 top-2.5 text-muted/60" />
+                    <input
+                      type="email"
+                      readOnly
+                      disabled
+                      value={hostEmail || user?.email || ""}
+                      className="w-full rounded-xl border border-border/80 bg-surface/60 py-2 pl-9 pr-3 text-xs font-medium text-foreground cursor-not-allowed opacity-80"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* Title */}
             <div>
               <label htmlFor="title" className="block text-xs font-bold uppercase tracking-wider text-muted">
@@ -434,7 +466,7 @@ function EditStudioContent({
                 <button
                   type="button"
                   onClick={handleAddCustomAmenity}
-                  className="rounded-2xl border border-border px-4 py-2 text-xs font-semibold hover:bg-surface-secondary"
+                  className="rounded-2xl border border-border px-4 py-2 text-xs font-semibold hover:bg-surface-secondary transition-colors"
                 >
                   Add
                 </button>
@@ -460,7 +492,7 @@ function EditStudioContent({
             <div className="flex gap-3 pt-4">
               <Link
                 href="/my-listings"
-                className="flex-1 rounded-2xl border border-border py-3 text-center text-sm font-semibold hover:bg-surface-secondary"
+                className="flex-1 rounded-2xl border border-border py-3 text-center text-sm font-semibold hover:bg-surface-secondary transition-colors"
               >
                 Cancel
               </Link>

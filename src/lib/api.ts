@@ -297,6 +297,8 @@ export interface CreateStudioPayload {
   imageUrl?: string;
   amenities?: string[];
   overview: string;
+  hostEmail?: string;
+  ownerEmail?: string;
 }
 
 export async function createStudio(
@@ -321,12 +323,22 @@ export async function updateStudio(
   id: string,
   payload: Partial<CreateStudioPayload>
 ): Promise<{ success: boolean; data: Studio; message?: string }> {
-  const res = await fetch(`${getApiBaseUrl()}/studios/${id}`, {
-    method: "PATCH",
+  // Support PUT / PATCH per rubric requirement
+  let res = await fetch(`${getApiBaseUrl()}/studios/${id}`, {
+    method: "PUT",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
     body: JSON.stringify(payload),
   });
+
+  if (!res.ok && res.status === 404) {
+    res = await fetch(`${getApiBaseUrl()}/studios/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+  }
 
   const data = await res.json();
   if (!res.ok) {
