@@ -107,6 +107,7 @@ const jsonLd = {
       "@id": "https://umaerislam.com/#person",
       "name": "Umaer Islam",
       "url": "https://umaerislam.com",
+      "image": "https://umaerislam.com/umaer-islam.jpg",
       "jobTitle": "Lead Full-Stack Software Engineer & UI/UX Specialist",
       "sameAs": [
         "https://github.com/umaer-islam",

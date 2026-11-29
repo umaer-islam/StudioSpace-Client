@@ -5,6 +5,7 @@
 ## 👤 Developer & Architect
 - **Lead Software Engineer & Designer:** Umaer Islam
 - **Official Website / Portfolio:** https://umaerislam.com
+- **Avatar / Photo:** https://umaerislam.com/umaer-islam.jpg
 - **GitHub Profile:** https://github.com/umaer-islam
 - **Client Repository:** https://github.com/umaer-islam/StudioSpace-Client
 - **Server Repository:** https://github.com/umaer-islam/StudioSpace-Server

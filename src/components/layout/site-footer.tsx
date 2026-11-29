@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Aperture, ArrowRight, ArrowUpRight, Mail } from "lucide-react";
 import { toast } from "sonner";
 
@@ -199,20 +200,34 @@ export function SiteFooter() {
         <div className="container-main flex flex-col justify-between items-center gap-4 py-6 text-xs text-muted md:flex-row">
           <p>© 2026 StudioSpace. All rights reserved. • Peer-to-peer creative studio marketplace.</p>
 
-          <p className="flex items-center gap-1.5 font-medium text-foreground">
+          <div className="flex flex-wrap items-center justify-center gap-2 font-medium text-foreground">
             <span className="text-muted">Designed & Engineered by</span>
             <a
               href="https://umaerislam.com"
               target="_blank"
               rel="noreferrer"
-              className="font-bold text-foreground hover:text-accent transition-colors underline-offset-4 hover:underline"
+              className="inline-flex items-center gap-2 font-bold text-foreground hover:text-accent transition-colors group"
             >
-              Umaer Islam
+              <div className="relative h-6 w-6 overflow-hidden rounded-full border border-border shadow-2xs ring-1 ring-border/50 group-hover:ring-accent transition-all shrink-0">
+                <Image
+                  src="https://umaerislam.com/umaer-islam.jpg"
+                  alt="Umaer Islam"
+                  fill
+                  sizes="24px"
+                  className="object-cover"
+                />
+              </div>
+              <span className="underline-offset-4 group-hover:underline">Umaer Islam</span>
             </a>
-            <span className="text-muted/60 text-[10px] font-mono tracking-tight bg-surface-secondary px-2 py-0.5 rounded-full border border-border">
+            <a
+              href="https://umaerislam.com"
+              target="_blank"
+              rel="noreferrer"
+              className="text-muted/70 hover:text-foreground text-[10px] font-mono tracking-tight bg-surface-secondary px-2 py-0.5 rounded-full border border-border transition-colors"
+            >
               umaerislam.com
-            </span>
-          </p>
+            </a>
+          </div>
 
           <div className="flex items-center gap-4">
             <Link href="/#about" className="hover:text-foreground transition-colors">Privacy Policy</Link>

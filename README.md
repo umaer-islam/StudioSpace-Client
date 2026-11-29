@@ -55,6 +55,10 @@ Examiners can register a new account on `/register` as either **Creator** or **H
 
 ## 👨‍💻 Developer & Engineering Credentials
 
+<p align="left">
+  <img src="https://umaerislam.com/umaer-islam.jpg" alt="Umaer Islam" width="80" height="80" style="border-radius: 50%; object-fit: cover; border: 2px solid #ea580c;" />
+</p>
+
 **Lead Engineer & Architect:** [Umaer Islam](https://umaerislam.com)  
 - **Portfolio & Case Studies:** [https://umaerislam.com](https://umaerislam.com)  
 - **GitHub:** [https://github.com/umaer-islam](https://github.com/umaer-islam)  

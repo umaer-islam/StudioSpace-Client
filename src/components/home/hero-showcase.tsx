@@ -234,17 +234,17 @@ export function HeroShowcase() {
         {/* Left Column: Headline & Interactive Filter Dock */}
         <div className="hero-left-block lg:col-span-7 flex flex-col justify-center min-w-0">
           {/* Badge */}
-          <div className="hero-anim-badge mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1 text-xs font-semibold text-foreground shadow-2xs">
-            <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
-            <span>Creative Workspace Marketplace</span>
-            <span className="text-muted">•</span>
-            <span className="text-muted font-normal">New York & Brooklyn</span>
+          <div className="hero-anim-badge mb-5 inline-flex max-w-full flex-wrap items-center gap-1.5 sm:gap-2 rounded-full border border-border bg-surface px-3 py-1 sm:px-3.5 text-[11px] sm:text-xs font-semibold text-foreground shadow-2xs">
+            <span className="h-2 w-2 rounded-full bg-accent animate-pulse shrink-0" />
+            <span className="truncate">Creative Workspace Marketplace</span>
+            <span className="text-muted shrink-0">•</span>
+            <span className="text-muted font-normal shrink-0">New York & Brooklyn</span>
           </div>
 
           {/* Main Headline */}
-          <h1 className="hero-anim-title text-balance text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] text-foreground break-words">
+          <h1 className="hero-anim-title text-balance text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-foreground break-words hyphens-auto">
             Find the space. <br />
-            <span className="text-accent inline-block max-w-full break-words">Create the extraordinary.</span>
+            <span className="text-accent block break-words">Create the extraordinary.</span>
           </h1>
 
           <p className="hero-anim-subhead mt-4 sm:mt-5 max-w-xl text-sm sm:text-base leading-relaxed text-muted">
@@ -252,7 +252,7 @@ export function HeroShowcase() {
           </p>
 
           {/* Primary CTA Buttons per Rubric */}
-          <div className="hero-anim-subhead mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="hero-anim-subhead mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
             <Link
               href="/studios"
               className="group relative w-full sm:w-auto inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-neutral-900 px-6 py-3.5 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:bg-black hover:shadow-lg active:scale-[0.97] dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100"
@@ -374,7 +374,7 @@ export function HeroShowcase() {
           </form>
 
           {/* Trust Highlights */}
-          <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted">
+          <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2 text-xs text-muted">
             <span className="flex items-center gap-1.5 font-medium">
               <CheckCircle2 size={14} className="text-accent shrink-0" />
               <span>100% Conflict-Free Mutex Scheduling</span>
