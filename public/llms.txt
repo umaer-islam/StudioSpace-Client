@@ -1,0 +1,51 @@
+# StudioSpace — Creative Studio & Production Workspace Booking Platform
+
+> A modern peer-to-peer marketplace connecting media creators with verified photo studios, film soundstages, podcast rooms, and music recording suites for hourly rental.
+
+## 👤 Developer & Architect
+- **Lead Software Engineer & Designer:** Umaer Islam
+- **Official Website / Portfolio:** https://umaerislam.com
+- **GitHub Profile:** https://github.com/umaer-islam
+- **Client Repository:** https://github.com/umaer-islam/StudioSpace-Client
+- **Server Repository:** https://github.com/umaer-islam/StudioSpace-Server
+- **Live Production URL:** https://studiospace23.vercel.app
+- **Production API URL:** https://studiospace-server-afsq.onrender.com
+
+---
+
+## 🚀 System Architecture & Capabilities
+
+StudioSpace is engineered to solve double-booking collisions, scheduling disputes, and fragmented creative venue rentals.
+
+### 1. Conflict-Free Concurrency Engine
+- Implements an atomic server-side scheduling mutex that validates time overlap before database insertion: `(StartA < EndB && EndA > StartB)`.
+- If an overlapping reservation is attempted on the same date for the same space, the backend immediately rejects the request with HTTP `409 Conflict`.
+- Pending reservations hold slots with a 24-hour expiration window.
+
+### 2. Supported Studio Disciplines
+- **Photo Studios:** Daylight lofts, corner windows, white cyclorama walls, Profoto strobe kits.
+- **Film Stages:** Soundproofed black boxes (NC-25), pre-rigged lighting grids, drive-in loading gates, 3-phase 400A distro power.
+- **Podcast Lounges:** Turnkey broadcast video podcast suites with Shure SM7B mics, Rodecaster Pro consoles, and 4K multi-cam setups.
+- **Music Suites:** Floating acoustic isolation booths, Genelec Atmos 7.1.4 monitoring, vintage analog preamps, and live tracking rooms.
+- **Art Workshops:** Ceramic pottery lofts with electric kilns, Shimpo wheels, and natural skylights.
+
+### 3. Authentication & Security
+- **BetterAuth Engine:** Dual authentication support for Google Social OAuth and standard Email/Password credentials.
+- **JWT Middleware:** Route mutations (POST, PUT, PATCH, DELETE) are guarded with cryptographic JWT validation (`jose`) and secure HTTP-only cookies.
+- **Role-Based Workflows:** Built-in permissions for `Creator` and `Host` roles with post-registration privilege escalation protection.
+
+### 4. Technology Stack
+- **Frontend:** Next.js 16 (App Router, Turbopack, Partial Prerendering), React 19, TypeScript, Tailwind CSS v4, GSAP Animations, Lucide Icons, Sonner.
+- **Backend:** Express.js, Node.js, MongoDB Driver (v6), BetterAuth, Jose JWT, Dotenv, CORS.
+- **Deployment:** Vercel (Client) and Render (Server).
+
+---
+
+## 📖 Key URLs & Endpoints
+- Homepage: https://studiospace23.vercel.app/
+- Studio Catalog: https://studiospace23.vercel.app/studios
+- Add Studio Listing: https://studiospace23.vercel.app/add-studio
+- Host Dashboard: https://studiospace23.vercel.app/my-listings
+- Creator Reservations: https://studiospace23.vercel.app/my-bookings
+- API Health Status: https://studiospace-server-afsq.onrender.com/api/health
+- API Studios Endpoint: https://studiospace-server-afsq.onrender.com/api/studios
