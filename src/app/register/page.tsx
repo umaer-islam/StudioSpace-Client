@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition, Suspense } from "react";
+import { useState, useTransition, useEffect, Suspense } from "react";
 import { toast } from "sonner";
 import { signUp, signIn } from "@/lib/auth-client";
 import {
@@ -103,13 +103,38 @@ function RegisterForm() {
     });
   };
 
+  useEffect(() => {
+    const errorParam = searchParams.get("error");
+    if (errorParam) {
+      const readable =
+        errorParam === "state_mismatch"
+          ? "Google sign-in session expired or mismatched. Please try again."
+          : errorParam === "access_denied"
+          ? "Google sign-in was cancelled."
+          : `Authentication error: ${errorParam}`;
+      setError(readable);
+      toast.error(readable);
+    }
+  }, [searchParams]);
+
   const handleGoogleSignIn = async () => {
     try {
       setIsGooglePending(true);
-      await signIn.social({
+      setError(null);
+      const res = await signIn.social({
         provider: "google",
         callbackURL: redirectUrl,
       });
+      if (res?.error) {
+        setIsGooglePending(false);
+        const msg = res.error.message || "Google sign in failed.";
+        toast.error(msg);
+        setError(msg);
+        return;
+      }
+      if (res?.data?.url) {
+        window.location.href = res.data.url;
+      }
     } catch (err: unknown) {
       setIsGooglePending(false);
       const msg = err instanceof Error ? err.message : "Google sign in failed.";
