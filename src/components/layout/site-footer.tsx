@@ -194,10 +194,26 @@ export function SiteFooter() {
         </div>
       </div>
 
-      {/* Copyright & Terms Notice */}
+      {/* Copyright, Developer Credential & Terms Notice */}
       <div className="border-t border-border">
-        <div className="container-main flex flex-col justify-between gap-4 py-6 text-xs text-muted sm:flex-row">
+        <div className="container-main flex flex-col justify-between items-center gap-4 py-6 text-xs text-muted md:flex-row">
           <p>© 2026 StudioSpace. All rights reserved. • Peer-to-peer creative studio marketplace.</p>
+
+          <p className="flex items-center gap-1.5 font-medium text-foreground">
+            <span className="text-muted">Designed & Engineered by</span>
+            <a
+              href="https://umaerislam.com"
+              target="_blank"
+              rel="noreferrer"
+              className="font-bold text-foreground hover:text-accent transition-colors underline-offset-4 hover:underline"
+            >
+              Umaer Islam
+            </a>
+            <span className="text-muted/60 text-[10px] font-mono tracking-tight bg-surface-secondary px-2 py-0.5 rounded-full border border-border">
+              umaerislam.com
+            </span>
+          </p>
+
           <div className="flex items-center gap-4">
             <Link href="/#about" className="hover:text-foreground transition-colors">Privacy Policy</Link>
             <span>•</span>

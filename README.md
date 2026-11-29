@@ -53,6 +53,15 @@ Examiners can register a new account on `/register` as either **Creator** or **H
 
 ---
 
+## 👨‍💻 Developer & Engineering Credentials
+
+**Lead Engineer & Architect:** [Umaer Islam](https://umaerislam.com)  
+- **Portfolio & Case Studies:** [https://umaerislam.com](https://umaerislam.com)  
+- **GitHub:** [https://github.com/umaer-islam](https://github.com/umaer-islam)  
+- **Specialization:** High-performance full-stack architectures, atomic concurrency locking, type-safe API designs with Node.js/TypeScript, and fluid modern web interactions with Next.js 16.
+
+---
+
 ## 🚀 Local Development Setup
 
 1. Clone the repository:
