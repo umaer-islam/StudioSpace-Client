@@ -69,6 +69,7 @@ export interface GradualBlurProps {
   saturation?: number;
   tint?: string;
   autoHide?: boolean;
+  hideInFooter?: boolean;
   container?: string | HTMLElement | React.RefObject<HTMLElement | null>;
   hoverIntensity?: number;
   duration?: number | string;
@@ -91,6 +92,7 @@ export function GradualBlur({
   saturation = 1,
   tint = "transparent",
   autoHide = false,
+  hideInFooter = false,
   container,
   hoverIntensity = 1,
   duration = 0.3,
@@ -170,42 +172,93 @@ export function GradualBlur({
   useIsomorphicLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
-    if (!autoHide) {
+    if (!autoHide && !hideInFooter) {
       root.style.removeProperty("--gradual-blur-reveal");
+      root.style.removeProperty("--gradual-blur-footer");
       return undefined;
     }
     const scroller = findScroller(container, root, target, vertical);
-    if (!scroller) return undefined;
     const element = scroller instanceof Element ? scroller : null;
     const start = edge === "top" || edge === "left";
 
     const update = () => {
-      const page = document.documentElement;
-      const offset = element
-        ? vertical
-          ? element.scrollTop
-          : element.scrollLeft
-        : vertical
-        ? window.scrollY
-        : window.scrollX;
-      const limit = element
-        ? vertical
-          ? element.scrollHeight - element.clientHeight
-          : element.scrollWidth - element.clientWidth
-        : vertical
-        ? page.scrollHeight - window.innerHeight
-        : page.scrollWidth - window.innerWidth;
-      const box = root.getBoundingClientRect();
-      const reach = Math.max(vertical ? box.height : box.width, 1);
-      const room = start ? offset : limit - offset;
-      root.style.setProperty("--gradual-blur-reveal", clamp01(room / reach).toFixed(3));
+      // 1. autoHide logic
+      if (autoHide) {
+        const page = document.documentElement;
+        const offset = element
+          ? vertical
+            ? element.scrollTop
+            : element.scrollLeft
+          : vertical
+          ? window.scrollY
+          : window.scrollX;
+        const limit = element
+          ? vertical
+            ? element.scrollHeight - element.clientHeight
+            : element.scrollWidth - element.clientWidth
+          : vertical
+          ? page.scrollHeight - window.innerHeight
+          : page.scrollWidth - window.innerWidth;
+        const box = root.getBoundingClientRect();
+        const reach = Math.max(vertical ? box.height : box.width, 1);
+        const room = start ? offset : limit - offset;
+        root.style.setProperty("--gradual-blur-reveal", clamp01(room / reach).toFixed(3));
+      } else {
+        root.style.removeProperty("--gradual-blur-reveal");
+      }
+
+      // 2. hideInFooter logic: disappears smoothly as footer enters viewport
+      if (hideInFooter && edge === "bottom") {
+        const footer =
+          document.getElementById("site-footer") ||
+          document.querySelector("footer");
+        if (footer) {
+          const footerRect = footer.getBoundingClientRect();
+          const windowH = window.innerHeight;
+          const box = root.getBoundingClientRect();
+          const reach = Math.max(box.height, 1);
+          const distToFooter = footerRect.top - windowH;
+
+          if (distToFooter <= 0) {
+            // Footer is visible in viewport - completely hide blur
+            root.style.setProperty("--gradual-blur-footer", "0");
+          } else if (distToFooter < reach) {
+            // Approaching footer - smoothly fade out
+            const ratio = clamp01(distToFooter / reach);
+            root.style.setProperty("--gradual-blur-footer", ratio.toFixed(3));
+          } else {
+            // Safe distance above footer
+            root.style.setProperty("--gradual-blur-footer", "1");
+          }
+        }
+      } else {
+        root.style.removeProperty("--gradual-blur-footer");
+      }
     };
 
     update();
     const source = element ?? window;
     source.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
-    const observer = element && typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+
+    let footerObserver: IntersectionObserver | null = null;
+    if (hideInFooter && typeof IntersectionObserver !== "undefined") {
+      const footer =
+        document.getElementById("site-footer") ||
+        document.querySelector("footer");
+      if (footer) {
+        footerObserver = new IntersectionObserver(() => update(), {
+          threshold: [0, 0.1, 0.25, 0.5, 0.75, 1],
+          rootMargin: "250px 0px 0px 0px",
+        });
+        footerObserver.observe(footer);
+      }
+    }
+
+    const observer =
+      element && typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(update)
+        : null;
     if (observer && element) {
       observer.observe(element);
       if (element.firstElementChild) observer.observe(element.firstElementChild);
@@ -214,8 +267,9 @@ export function GradualBlur({
       source.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
       observer?.disconnect();
+      footerObserver?.disconnect();
     };
-  }, [autoHide, container, target, edge, vertical]);
+  }, [autoHide, hideInFooter, container, target, edge, vertical]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -266,13 +320,14 @@ export function GradualBlur({
     position: target === "page" ? "fixed" : "absolute",
     zIndex,
     pointerEvents: "none",
-    opacity: "var(--gradual-blur-reveal, 1)",
+    opacity: "calc(var(--gradual-blur-reveal, 1) * var(--gradual-blur-footer, 1))",
+    transition: "opacity 0.25s ease-out",
     transform: "translate3d(0, 0, 0)",
     WebkitTransform: "translate3d(0, 0, 0)",
     backfaceVisibility: "hidden",
     WebkitBackfaceVisibility: "hidden",
     contain: "paint layout",
-    willChange: autoHide ? "opacity" : undefined,
+    willChange: autoHide || hideInFooter ? "opacity" : undefined,
     borderTopLeftRadius: corner("top", "left"),
     borderTopRightRadius: corner("top", "right"),
     borderBottomLeftRadius: corner("bottom", "left"),

@@ -216,6 +216,7 @@ export default function RootLayout({
               layers={6}
               curve="bezier"
               zIndex={30}
+              hideInFooter={true}
             />
             <SiteFooter />
             <Toaster
