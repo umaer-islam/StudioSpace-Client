@@ -106,12 +106,23 @@ function RegisterForm() {
   useEffect(() => {
     const errorParam = searchParams.get("error");
     if (errorParam) {
+      const errorMessages: Record<string, string> = {
+        state_mismatch:
+          "Google sign-in session expired or mismatched. Please try again.",
+        state_not_found:
+          "Google sign-in state was missing. Please try again.",
+        access_denied: "Google sign-in was cancelled.",
+        account_not_linked:
+          "An account already exists with this email. Please sign in with your email and password.",
+        unable_to_link_account:
+          "Could not link your Google account. Please sign in with your email and password.",
+        invalid_code:
+          "Google authorization failed or expired. Please try again.",
+        email_not_found:
+          "Google did not share an email address for this account.",
+      };
       const readable =
-        errorParam === "state_mismatch"
-          ? "Google sign-in session expired or mismatched. Please try again."
-          : errorParam === "access_denied"
-          ? "Google sign-in was cancelled."
-          : `Authentication error: ${errorParam}`;
+        errorMessages[errorParam] || `Authentication error: ${errorParam}`;
       setError(readable);
       toast.error(readable);
     }
@@ -124,6 +135,7 @@ function RegisterForm() {
       const res = await signIn.social({
         provider: "google",
         callbackURL: redirectUrl,
+        errorCallbackURL: "/register",
       });
       if (res?.error) {
         setIsGooglePending(false);
