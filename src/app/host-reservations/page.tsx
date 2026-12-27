@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition, useSyncExternalStore } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -23,6 +23,7 @@ import {
   cancelBooking,
 } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
+import { useCurrentTime } from "@/lib/use-current-time";
 import AnimatedContent from "@/components/react-bits/animated-content";
 
 export default function HostReservationsPage() {
@@ -37,11 +38,7 @@ export default function HostReservationsPage() {
   const [error, setError] = useState<string | null>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
-  const currentTime = useSyncExternalStore(
-    () => () => {},
-    () => Date.now(),
-    () => null
-  );
+  const currentTime = useCurrentTime();
 
   const [actionError, setActionError] = useState<string | null>(null);
   const [isActionPending, startActionTransition] = useTransition();
@@ -276,6 +273,7 @@ export default function HostReservationsPage() {
                       }
                       alt={booking.studioTitle}
                       fill
+                      unoptimized
                       className="object-cover"
                     />
                   </div>
