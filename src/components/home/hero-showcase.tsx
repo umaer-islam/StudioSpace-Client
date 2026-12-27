@@ -234,7 +234,7 @@ export function HeroShowcase() {
         {/* Left Column: Headline & Interactive Filter Dock */}
         <div className="hero-left-block lg:col-span-7 flex flex-col justify-center min-w-0">
           {/* Badge */}
-          <div className="hero-anim-badge mb-5 inline-flex max-w-full flex-wrap items-center gap-1.5 sm:gap-2 rounded-full border border-border bg-surface px-3 py-1 sm:px-3.5 text-[11px] sm:text-xs font-semibold text-foreground shadow-2xs">
+          <div className="hero-anim-badge mb-5 inline-flex w-fit self-start max-w-full flex-wrap sm:flex-nowrap items-center gap-x-1.5 gap-y-0.5 sm:gap-2 rounded-2xl sm:rounded-full border border-border bg-surface px-3 py-1 sm:px-3.5 text-[11px] sm:text-xs font-semibold text-foreground shadow-2xs">
             <span className="h-2 w-2 rounded-full bg-accent animate-pulse shrink-0" />
             <span className="truncate">Creative Workspace Marketplace</span>
             <span className="text-muted shrink-0">•</span>
