@@ -1,190 +1,424 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { Aperture } from "lucide-react";
+import { useLenis } from "lenis/react";
+
+const STORAGE_KEY = "studiospace_intro_v2";
+const PANEL_COUNT = 5;
+
+const APERTURE_BLADES = Array.from({ length: 6 }, (_, i) => {
+  const outerAngle = ((i * 60 - 90) * Math.PI) / 180;
+  const innerAngle = ((i * 60 - 90 + 72) * Math.PI) / 180;
+  return {
+    x1: Number((21 + 16 * Math.cos(outerAngle)).toFixed(2)),
+    y1: Number((21 + 16 * Math.sin(outerAngle)).toFixed(2)),
+    x2: Number((21 + 6.8 * Math.cos(innerAngle)).toFixed(2)),
+    y2: Number((21 + 6.8 * Math.sin(innerAngle)).toFixed(2)),
+  };
+});
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export function CinematicReveal() {
+  const lenis = useLenis();
+  const lenisRef = useRef(lenis);
   const overlayRef = useRef<HTMLDivElement>(null);
-  const topCurtainRef = useRef<HTMLDivElement>(null);
-  const bottomCurtainRef = useRef<HTMLDivElement>(null);
-  const centerContentRef = useRef<HTMLDivElement>(null);
-  const lensFlareRef = useRef<HTMLDivElement>(null);
+  const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const apertureRef = useRef<SVGSVGElement>(null);
+  const irisDotRef = useRef<SVGCircleElement>(null);
+  const wordmarkRef = useRef<HTMLSpanElement>(null);
+  const subtitleRef = useRef<HTMLSpanElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
-  const [visible, setVisible] = useState(true);
+  const statusRef = useRef<HTMLSpanElement>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const completedRef = useRef(false);
+
+  const [mounted, setMounted] = useState(true);
 
   useEffect(() => {
-    // Check if user already experienced the cinematic intro in this session
-    const hasSeen = sessionStorage.getItem("studiospace_cinematic_revealed");
-    if (hasSeen) {
-      setVisible(false);
-      return;
+    lenisRef.current = lenis;
+  }, [lenis]);
+
+  const finishIntro = () => {
+    if (completedRef.current) return;
+    completedRef.current = true;
+    try {
+      sessionStorage.setItem(STORAGE_KEY, "1");
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+    document.body.style.overflow = "";
+    lenisRef.current?.start();
+    window.dispatchEvent(new CustomEvent("studiospace:reveal-complete"));
+    setMounted(false);
+  };
+
+  const skipIntro = () => {
+    const tl = tlRef.current;
+    if (tl && tl.time() < 1.32) {
+      if (counterRef.current) counterRef.current.textContent = "100";
+      if (statusRef.current) statusRef.current.textContent = "Ready";
+      tl.time(1.32);
+    }
+  };
+
+  useIsomorphicLayoutEffect(() => {
+    const overlay = overlayRef.current;
+    if (!overlay) return;
+
+    let hasSeen = false;
+    try {
+      hasSeen = sessionStorage.getItem(STORAGE_KEY) === "1";
+    } catch {
+      hasSeen = false;
     }
 
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) {
-      sessionStorage.setItem("studiospace_cinematic_revealed", "true");
-      setVisible(false);
-      return;
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (hasSeen || prefersReduced) {
+      overlay.style.display = "none";
+      const frameId = window.requestAnimationFrame(() => {
+        finishIntro();
+      });
+      return () => window.cancelAnimationFrame(frameId);
     }
 
-    // Prevent scrolling while cinematic shutter opens
     document.body.style.overflow = "hidden";
+    lenisRef.current?.stop();
 
-    const tl = gsap.timeline({
-      onComplete: () => {
-        sessionStorage.setItem("studiospace_cinematic_revealed", "true");
-        setVisible(false);
-        document.body.style.overflow = "";
-      },
-    });
-
-    // 1. Initial State
-    tl.set(overlayRef.current, { display: "block" });
-    tl.set([topCurtainRef.current, bottomCurtainRef.current], { yPercent: 0 });
-    tl.set(lensFlareRef.current, { scaleX: 0, opacity: 0 });
-
-    // 2. Animate Shutter Counter from 0 to 100
-    const counterObj = { val: 0 };
-    tl.to(counterObj, {
-      val: 100,
-      duration: 0.75,
-      ease: "power2.inOut",
-      onUpdate: () => {
-        if (counterRef.current) {
-          counterRef.current.textContent = String(Math.floor(counterObj.val)).padStart(2, "0");
-        }
-      },
-    });
-
-    // 3. Flare anamorphic light streak across the aperture seam
-    tl.to(
-      lensFlareRef.current,
-      {
-        scaleX: 1.4,
-        opacity: 0.9,
-        duration: 0.35,
-        ease: "power2.out",
-      },
-      "-=0.2"
+    const panels = panelRefs.current.filter(
+      (el): el is HTMLDivElement => el !== null
     );
 
-    // 4. Center slate glides forward with camera focus pull
-    tl.to(
-      centerContentRef.current,
-      {
-        scale: 1.06,
+    const ctx = gsap.context(() => {
+      const progress = { value: 0 };
+      const tl = gsap.timeline({
+        onComplete: finishIntro,
+      });
+      tlRef.current = tl;
+
+      gsap.set(panels, { yPercent: 0 });
+      gsap.set(apertureRef.current, {
+        scale: 0.72,
         opacity: 0,
-        filter: "blur(10px)",
-        duration: 0.4,
-        ease: "power3.in",
-      },
-      "-=0.15"
-    );
+        rotation: -60,
+        transformOrigin: "50% 50%",
+      });
+      gsap.set(irisDotRef.current, {
+        scale: 0,
+        transformOrigin: "50% 50%",
+      });
+      gsap.set(wordmarkRef.current, { yPercent: 112 });
+      gsap.set(subtitleRef.current, { yPercent: 115, opacity: 0 });
+      gsap.set(railRef.current, { opacity: 0, y: 12 });
+      gsap.set(progressBarRef.current, {
+        scaleX: 0,
+        transformOrigin: "left center",
+      });
 
-    // 5. Cinematic Anamorphic Shutter Split (Top up, Bottom down)
-    tl.to(
-      topCurtainRef.current,
-      {
-        yPercent: -100,
-        duration: 0.85,
-        ease: "power4.inOut",
-      },
-      "-=0.1"
-    );
+      // 1. Aperture emblem locks into frame with damped rotation
+      tl.to(
+        apertureRef.current,
+        {
+          scale: 1,
+          opacity: 1,
+          rotation: 0,
+          duration: 0.55,
+          ease: "power3.out",
+        },
+        0.05
+      );
 
-    tl.to(
-      bottomCurtainRef.current,
-      {
-        yPercent: 100,
-        duration: 0.85,
-        ease: "power4.inOut",
-      },
-      "<"
-    );
+      tl.to(
+        irisDotRef.current,
+        {
+          scale: 1,
+          duration: 0.35,
+          ease: "back.out(2.2)",
+        },
+        0.24
+      );
 
-    // 6. Dissolve lens flare
-    tl.to(
-      lensFlareRef.current,
-      {
-        opacity: 0,
-        scaleY: 0,
-        duration: 0.3,
-        ease: "power2.out",
-      },
-      "<+=0.2"
-    );
+      // 2. Masked wordmark & understated descriptor glide up cleanly
+      tl.to(
+        wordmarkRef.current,
+        {
+          yPercent: 0,
+          duration: 0.62,
+          ease: "power4.out",
+        },
+        0.16
+      );
 
-    // 7. Fade wrapper
-    tl.to(
-      overlayRef.current,
-      {
-        opacity: 0,
-        duration: 0.15,
-        ease: "power1.out",
-      },
-      "-=0.15"
-    );
+      tl.to(
+        subtitleRef.current,
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.45,
+          ease: "power3.out",
+        },
+        0.34
+      );
+
+      // 3. Minimal hairline progress rail fills 0 -> 100
+      tl.to(
+        railRef.current,
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.3,
+          ease: "power2.out",
+        },
+        0.28
+      );
+
+      tl.to(
+        progressBarRef.current,
+        {
+          scaleX: 1,
+          duration: 0.95,
+          ease: "power2.inOut",
+        },
+        0.3
+      );
+
+      tl.to(
+        progress,
+        {
+          value: 100,
+          duration: 0.95,
+          ease: "power2.inOut",
+          onUpdate: () => {
+            if (counterRef.current) {
+              const num = Math.round(progress.value);
+              counterRef.current.textContent = String(num).padStart(2, "0");
+            }
+          },
+        },
+        0.3
+      );
+
+      // Subtle mechanical shutter click as progress completes
+      tl.add(() => {
+        if (statusRef.current) statusRef.current.textContent = "Ready";
+      }, 1.24);
+
+      tl.to(
+        apertureRef.current,
+        {
+          rotation: 45,
+          scale: 0.92,
+          duration: 0.28,
+          ease: "power3.inOut",
+        },
+        1.22
+      );
+
+      // 4. Clean masked exit of wordmark, descriptor, and rail
+      tl.to(
+        wordmarkRef.current,
+        {
+          yPercent: -115,
+          duration: 0.4,
+          ease: "power3.in",
+        },
+        1.32
+      );
+
+      tl.to(
+        subtitleRef.current,
+        {
+          yPercent: -115,
+          opacity: 0,
+          duration: 0.3,
+          ease: "power2.in",
+        },
+        1.32
+      );
+
+      tl.to(
+        railRef.current,
+        {
+          y: -14,
+          opacity: 0,
+          duration: 0.3,
+          ease: "power2.in",
+        },
+        1.32
+      );
+
+      tl.to(
+        apertureRef.current,
+        {
+          opacity: 0,
+          scale: 0.78,
+          duration: 0.32,
+          ease: "power3.in",
+        },
+        1.35
+      );
+
+      // Release pointer events as shutters begin opening
+      tl.set(overlay, { pointerEvents: "none" }, 1.48);
+
+      // 5. Center-out staggered 5-column architectural shutter reveal
+      tl.to(
+        panels,
+        {
+          yPercent: -100,
+          duration: 0.78,
+          ease: "power4.inOut",
+          stagger: {
+            each: 0.055,
+            from: "center",
+          },
+        },
+        1.5
+      );
+
+      tl.set(stageRef.current, { opacity: 0 }, 1.76);
+    }, overlay);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") skipIntro();
+    };
+    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      ctx.revert();
       document.body.style.overflow = "";
-      tl.kill();
+      lenisRef.current?.start();
     };
   }, []);
 
-  if (!visible) return null;
+  if (!mounted) return null;
 
   return (
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-[999999] pointer-events-none select-none overflow-hidden"
+      onClick={skipIntro}
       aria-hidden="true"
+      className="fixed inset-0 z-[999999] cursor-pointer select-none overflow-hidden"
     >
-      {/* Top Anamorphic Shutter Curtain */}
-      <div
-        ref={topCurtainRef}
-        className="absolute inset-x-0 top-0 h-1/2 bg-[#0c0c0b] border-b border-white/10 will-change-transform"
-      />
-
-      {/* Bottom Anamorphic Shutter Curtain */}
-      <div
-        ref={bottomCurtainRef}
-        className="absolute inset-x-0 bottom-0 h-1/2 bg-[#0c0c0b] border-t border-white/10 will-change-transform"
-      />
-
-      {/* Center Anamorphic Horizon Lens Flare */}
-      <div
-        ref={lensFlareRef}
-        className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[2px] bg-gradient-to-r from-transparent via-[#d97745] to-transparent pointer-events-none will-change-transform shadow-[0_0_24px_#d97745]"
-      />
-
-      {/* Center Production Slate */}
-      <div
-        ref={centerContentRef}
-        className="absolute inset-0 flex flex-col items-center justify-center text-white will-change-transform"
-      >
-        <div className="flex items-center gap-3 mb-3">
-          <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-2xl">
-            <Aperture size={22} className="text-[#d97745] animate-spin-slow" />
+      {/* 5-Column Architectural Shutter Panels */}
+      <div className="absolute inset-0 flex h-full w-full">
+        {Array.from({ length: PANEL_COUNT }).map((_, index) => (
+          <div
+            key={index}
+            ref={(el) => {
+              panelRefs.current[index] = el;
+            }}
+            className={`relative h-full flex-1 overflow-hidden bg-[#121210] will-change-transform ${
+              index < PANEL_COUNT - 1 ? "border-r border-white/[0.045]" : ""
+            }`}
+          >
+            <div
+              className="pointer-events-none absolute inset-0 opacity-[0.035]"
+              style={{
+                backgroundImage:
+                  "radial-gradient(rgba(245,245,242,0.85) 0.5px, transparent 0.5px)",
+                backgroundSize: "18px 18px",
+              }}
+            />
           </div>
-          <span className="text-2xl sm:text-3xl font-black tracking-tight font-sans">
-            Studio<span className="text-[#d97745]">Space</span>.
-          </span>
+        ))}
+      </div>
+
+      {/* Center Stage: Symmetric Aperture Emblem & Masked Wordmark */}
+      <div
+        ref={stageRef}
+        className="pointer-events-none relative z-10 flex h-full w-full flex-col items-center justify-center px-6"
+      >
+        <div className="flex flex-col items-center">
+          <svg
+            ref={apertureRef}
+            width="44"
+            height="44"
+            viewBox="0 0 42 42"
+            fill="none"
+            className="mb-5 will-change-transform"
+          >
+            <circle
+              cx="21"
+              cy="21"
+              r="16.5"
+              stroke="#f5f5f2"
+              strokeOpacity="0.32"
+              strokeWidth="1.2"
+            />
+            <g stroke="#f5f5f2" strokeWidth="1.25" strokeLinecap="round">
+              {APERTURE_BLADES.map((blade, idx) => (
+                <line
+                  key={idx}
+                  x1={blade.x1}
+                  y1={blade.y1}
+                  x2={blade.x2}
+                  y2={blade.y2}
+                />
+              ))}
+            </g>
+            <circle
+              ref={irisDotRef}
+              cx="21"
+              cy="21"
+              r="2.8"
+              fill="#d97745"
+            />
+          </svg>
+
+          <div className="overflow-hidden py-1">
+            <span
+              ref={wordmarkRef}
+              className="block font-sans text-4xl font-bold tracking-[-0.04em] text-[#f5f5f2] sm:text-6xl will-change-transform"
+            >
+              Studio<span className="text-[#d97745]">Space.</span>
+            </span>
+          </div>
+
+          <div className="mt-2.5 overflow-hidden">
+            <span
+              ref={subtitleRef}
+              className="block font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-[#9b9b95] sm:text-xs will-change-transform"
+            >
+              Creative Studios &amp; Production Spaces
+            </span>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2.5 sm:gap-3 text-[11px] sm:text-xs tracking-[0.25em] uppercase text-stone-400 font-mono">
-          <span>SCENE 01</span>
-          <span className="text-[#d97745]">•</span>
-          <span>TAKE 01</span>
-          <span className="text-[#d97745]">•</span>
-          <span className="text-white font-bold">
-            <span ref={counterRef}>00</span>%
-          </span>
+        {/* Minimal Bottom Hairline Progress Rail */}
+        <div
+          ref={railRef}
+          className="absolute inset-x-0 bottom-0 px-6 pb-8 sm:px-10 sm:pb-10"
+        >
+          <div className="mx-auto w-full max-w-[1240px]">
+            <div className="mb-3 flex items-center justify-between text-[11px] font-mono">
+              <span
+                ref={statusRef}
+                className="uppercase tracking-[0.16em] text-[#8f8f89]"
+              >
+                Loading
+              </span>
+              <span className="tabular-nums tracking-wider text-[#f5f5f2]/90">
+                <span ref={counterRef}>00</span>%
+              </span>
+            </div>
+            <div className="relative h-[1px] w-full overflow-hidden bg-white/12">
+              <div
+                ref={progressBarRef}
+                className="absolute inset-0 bg-[#d97745] will-change-transform"
+              />
+            </div>
+          </div>
         </div>
-
-        <p className="mt-3 text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-stone-500 font-mono">
-          CALIBRATING PRODUCTION ACOUSTICS
-        </p>
       </div>
     </div>
   );
